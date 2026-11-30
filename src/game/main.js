@@ -12,8 +12,6 @@ import {
   isMobileLayout,
 } from "./layout";
 
-// Find out more information about the Game Config at:
-// https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 const mobileAtBoot = isMobileLayout();
 
 const config = {
