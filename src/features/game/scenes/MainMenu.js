@@ -1,6 +1,6 @@
-import { EventBus } from "../EventBus";
+import { EventBus } from "../utils/EventBus";
 import { Scene } from "phaser";
-import { fitBackground, getView, onViewResize } from "../responsive";
+import { fitBackground, getView, onViewResize } from "../utils/responsive";
 
 export class MainMenu extends Scene {
   logoTween;

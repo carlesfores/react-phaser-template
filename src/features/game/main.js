@@ -10,7 +10,7 @@ import {
   LOGICAL_HEIGHT,
   LOGICAL_WIDTH,
   isMobileLayout,
-} from "./layout";
+} from "./utils/layout";
 
 const mobileAtBoot = isMobileLayout();
 

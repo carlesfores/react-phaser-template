@@ -1,5 +1,5 @@
 import { Scene } from "phaser";
-import { fitBackground, getView, onViewResize } from "../responsive";
+import { fitBackground, getView, onViewResize } from "../utils/responsive";
 
 export class Preloader extends Scene {
   constructor() {

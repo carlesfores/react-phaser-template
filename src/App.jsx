@@ -1,115 +1,60 @@
 import { useEffect, useRef, useState } from 'react';
-
-import Phaser from 'phaser';
-
-import { PhaserGame } from './components/PhaserGame';
-import { EventBus } from './game/EventBus';
-import { isMobileLayout } from './game/layout';
+import Box from "./components/Box";
+import { Game } from './features/game/Game';
+import { EventBus } from './features/game/utils/EventBus';
+import { isMobileLayout } from './features/game/utils/layout';
 
 function App() {
-    // The sprite can only be moved in the MainMenu Scene
-    const [canMoveSprite, setCanMoveSprite] = useState(true);
+  const phaserRef = useRef();
+  const [viewport, setViewport] = useState(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+    mobile: isMobileLayout()
+  }));
 
-    //  References to the PhaserGame component (game and scene are exposed)
-    const phaserRef = useRef();
-    const [spritePosition, setSpritePosition] = useState({ x: 0, y: 0 });
-    const [viewport, setViewport] = useState(() => ({
-        width: window.innerWidth,
-        height: window.innerHeight,
-        mobile: isMobileLayout()
-    }));
+  useEffect(() => {
+    const onViewportResize = (size) => setViewport(size);
+    EventBus.on('viewport-resize', onViewportResize);
 
-    useEffect(() => {
-
-        const onViewportResize = (size) => setViewport(size);
-
-        EventBus.on('viewport-resize', onViewportResize);
-
-        return () => {
-
-            EventBus.removeListener('viewport-resize', onViewportResize);
-
-        }
-
-    }, []);
-
-    const changeScene = () => {
-
-        const scene = phaserRef.current.scene;
-
-        if (scene) {
-            scene.changeScene();
-        }
+    return () => {
+      EventBus.removeListener('viewport-resize', onViewportResize);
     }
+  }, []);
 
-    const moveSprite = () => {
+  const changeScene = () => {
+    const scene = phaserRef.current.scene;
 
-        const scene = phaserRef.current.scene;
-
-        if (scene && scene.scene.key === 'MainMenu') {
-            // Get the update logo position
-            scene.moveLogo(({ x, y }) => {
-
-                setSpritePosition({ x, y });
-
-            });
-        }
+    if (scene) {
+      scene.changeScene();
     }
+  }
 
-    const addSprite = () => {
+  // Event emitted from the PhaserGame component
+  const currentScene = (scene) => {
+    console.log(scene);
+  }
 
-        const scene = phaserRef.current.scene;
+  const flexStyle = {
+    alignItems: 'center',
+    display: 'flex',
+    gap: '6px',
+    justifyContent: 'space-between'
+  }
 
-        if (scene) {
-            // Add more stars
-            const x = Phaser.Math.Between(64, scene.scale.width - 64);
-            const y = Phaser.Math.Between(64, scene.scale.height - 64);
+  return (
+    <>
+      <Game ref={phaserRef} currentActiveScene={currentScene} />
 
-            //  `add.sprite` is a Phaser GameObjectFactory method and it returns a Sprite Game Object instance
-            const star = scene.add.sprite(x, y, 'star');
-
-            //  ... which you can then act upon. Here we create a Phaser Tween to fade the star sprite in and out.
-            //  You could, of course, do this from within the Phaser Scene code, but this is just an example
-            //  showing that Phaser objects and systems can be acted upon from outside of Phaser itself.
-            scene.add.tween({
-                targets: star,
-                duration: 500 + Math.random() * 1000,
-                alpha: 0,
-                yoyo: true,
-                repeat: -1
-            });
-        }
-    }
-
-    // Event emitted from the PhaserGame component
-    const currentScene = (scene) => {
-        setCanMoveSprite(scene.scene.key !== 'MainMenu');
-    }
-
-    return (
-        <>
-            <PhaserGame ref={phaserRef} currentActiveScene={currentScene} />
-            <div id="react-ui">
-                <div className="ui-panel ui-safe">
-                    <div className="viewport-info">
-                        {viewport.mobile ? 'Mobile' : 'Desktop'} camera: {viewport.width}×{viewport.height}
-                    </div>
-                    <div>
-                        <button className="button" onClick={changeScene}>Change Scene</button>
-                    </div>
-                    <div>
-                        <button disabled={canMoveSprite} className="button" onClick={moveSprite}>Toggle Movement</button>
-                    </div>
-                    <div className="spritePosition">Sprite Position:
-                        <pre>{`{\n  x: ${spritePosition.x}\n  y: ${spritePosition.y}\n}`}</pre>
-                    </div>
-                    <div>
-                        <button className="button" onClick={addSprite}>Add New Sprite</button>
-                    </div>
-                </div>
-            </div>
-        </>
-    )
+      <div id="react-ui">
+        <Box>
+          <div style={flexStyle}>
+            <div>{viewport.mobile ? 'Mobile' : 'Desktop'} camera: {viewport.width}×{viewport.height}</div>
+            <button className="button" onClick={changeScene}>Change Scene</button>
+          </div>
+        </Box>
+      </div>
+    </>
+  )
 }
 
 export default App
