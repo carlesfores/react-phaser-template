@@ -126,3 +126,61 @@ Keep this file at the root of each related task workspace so every agent starts 
 the same rules. When a task introduces a durable convention (new folder, new bridge
 event, changed script), update this file in the same change so the next task inherits
 it.
+
+---
+
+## 7. Orchestrated workflow
+
+Prompts in this workspace are handled by the `orchestrator` agent (`default_agent` in
+`opencode.json`), which delegates instead of implementing the task itself:
+
+| Agent | Definition | Responsibility |
+|-------|------------|----------------|
+| `planner-agent` | `.opencode/agents/planner-agent.md` | Turns the request into a small, verifiable plan. |
+| `builder-agent` | `.opencode/agents/builder-agent.md` | Implements the plan with the smallest correct change. |
+| `reviewer-agent` | `.opencode/agents/reviewer-agent.md` | Reviews the real diff and issues a verdict. |
+
+### Artifacts
+
+Each run lives in `.agent-runs/<AAAA-MM-DD-slug>/` (git-ignored) and holds four
+Markdown files with YAML frontmatter:
+
+| File | Phase | Owner |
+|------|-------|-------|
+| `run.md` | tracking | `orchestrator` only |
+| `01-plan.md` | plan | `planner-agent` |
+| `02-build.md` | build | `builder-agent` |
+| `03-review.md` | review | `reviewer-agent` |
+
+Each phase owns its file: do not edit `run.md` or the artifacts of another phase.
+
+Exception, to keep the workflow resilient: if a subagent exhausts its step budget and has
+already returned the full content of its artifact, the orchestrator may persist that content
+verbatim into the artifact without becoming its author. Ownership stays with the original
+agent, and the fallback must be recorded in the artifact frontmatter
+(`persisted_by: orchestrator`) and in `run.md`. If the returned content is incomplete or
+unusable, the orchestrator retries or marks the run `blocked` instead of writing the
+artifact itself.
+
+### Flow
+
+1. The orchestrator creates `run.md` with `status: in_progress`.
+2. `planner-agent` writes `01-plan.md`.
+3. `builder-agent` implements the plan, verifies it and writes `02-build.md`.
+4. `reviewer-agent` writes `03-review.md` with the verdict `APPROVED` or
+   `CHANGES_REQUESTED`.
+5. On `CHANGES_REQUESTED`, the orchestrator resumes the **same** builder session (by
+   `sessionID`) with the blockers. Maximum **3** build → review cycles.
+6. After approval — or after 3 blocked cycles — the orchestrator closes `run.md` with
+   `status: done` / `blocked` and reports to the user.
+
+### Permissions
+
+- `orchestrator` only writes `.agent-runs/**`, may only launch the three subagents and has
+  no shell access; verifications run in `builder-agent` and `reviewer-agent`.
+- `planner-agent` and `reviewer-agent` are read-only except for their own artifact.
+- `builder-agent` edits code and runs shell commands but cannot launch subagents.
+
+Use `/orchestrate <request>` in an existing session to force the flow. The full
+configuration, handoff rules and verification steps are documented in
+`docs/agent-orchestration.md`.
