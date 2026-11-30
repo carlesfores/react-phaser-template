@@ -4,7 +4,6 @@ export class Boot extends Scene
 {
     constructor ()
     {
-        console.log('scene: boot');
         super('Boot');
     }
 

@@ -1,20 +1,38 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import Phaser from 'phaser';
 
-// #region agent log
-fetch('http://127.0.0.1:7676/ingest/3571e853-237c-495a-a0f3-03490b96c458',{method:'POST',headers:{'Content-Type':'application/json','X-Debug-Session-Id':'552cf9'},body:JSON.stringify({sessionId:'552cf9',runId:'pre-fix',hypothesisId:'D',location:'src/App.jsx:3',message:'App.jsx default import evaluated',data:{phaserType:typeof Phaser,hasMath:typeof Phaser?.Math},timestamp:Date.now()})}).catch(()=>{});
-// #endregion
 import { PhaserGame } from './PhaserGame';
+import { EventBus } from './game/EventBus';
+import { isMobileLayout } from './game/layout';
 
 function App ()
 {
     // The sprite can only be moved in the MainMenu Scene
     const [canMoveSprite, setCanMoveSprite] = useState(true);
-    
+
     //  References to the PhaserGame component (game and scene are exposed)
     const phaserRef = useRef();
     const [spritePosition, setSpritePosition] = useState({ x: 0, y: 0 });
+    const [viewport, setViewport] = useState(() => ({
+        width: window.innerWidth,
+        height: window.innerHeight,
+        mobile: isMobileLayout()
+    }));
+
+    useEffect(() => {
+
+        const onViewportResize = (size) => setViewport(size);
+
+        EventBus.on('viewport-resize', onViewportResize);
+
+        return () => {
+
+            EventBus.removeListener('viewport-resize', onViewportResize);
+
+        }
+
+    }, []);
 
     const changeScene = () => {
 
@@ -71,27 +89,32 @@ function App ()
     const currentScene = (scene) => {
 
         setCanMoveSprite(scene.scene.key !== 'MainMenu');
-        
+
     }
 
     return (
-        <div id="app">
+        <>
             <PhaserGame ref={phaserRef} currentActiveScene={currentScene} />
-            <div>
-                <div>
-                    <button className="button" onClick={changeScene}>Change Scene</button>
-                </div>
-                <div>
-                    <button disabled={canMoveSprite} className="button" onClick={moveSprite}>Toggle Movement</button>
-                </div>
-                <div className="spritePosition">Sprite Position:
-                    <pre>{`{\n  x: ${spritePosition.x}\n  y: ${spritePosition.y}\n}`}</pre>
-                </div>
-                <div>
-                    <button className="button" onClick={addSprite}>Add New Sprite</button>
+            <div id="react-ui">
+                <div className="ui-panel ui-safe">
+                    <div className="viewport-info">
+                        {viewport.mobile ? 'Mobile' : 'Desktop'} camera: {viewport.width}×{viewport.height}
+                    </div>
+                    <div>
+                        <button className="button" onClick={changeScene}>Change Scene</button>
+                    </div>
+                    <div>
+                        <button disabled={canMoveSprite} className="button" onClick={moveSprite}>Toggle Movement</button>
+                    </div>
+                    <div className="spritePosition">Sprite Position:
+                        <pre>{`{\n  x: ${spritePosition.x}\n  y: ${spritePosition.y}\n}`}</pre>
+                    </div>
+                    <div>
+                        <button className="button" onClick={addSprite}>Add New Sprite</button>
+                    </div>
                 </div>
             </div>
-        </div>
+        </>
     )
 }
 
