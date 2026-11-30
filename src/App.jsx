@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import Phaser from 'phaser';
 
-import { PhaserGame } from './PhaserGame';
+import { PhaserGame } from './components/PhaserGame';
 import { EventBus } from './game/EventBus';
 import { isMobileLayout } from './game/layout';
 
@@ -87,9 +87,7 @@ function App ()
 
     // Event emitted from the PhaserGame component
     const currentScene = (scene) => {
-
         setCanMoveSprite(scene.scene.key !== 'MainMenu');
-
     }
 
     return (

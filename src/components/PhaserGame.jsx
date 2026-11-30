@@ -1,8 +1,8 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef } from 'react';
 import Phaser from 'phaser';
-import StartGame from './game/main';
-import { EventBus } from './game/EventBus';
-import { MOBILE_QUERY, applyLayout, isMobileLayout } from './game/layout';
+import StartGame from '../game/main';
+import { EventBus } from '../game/EventBus';
+import { MOBILE_QUERY, applyLayout, isMobileLayout } from '../game/layout';
 
 export const PhaserGame = forwardRef(function PhaserGame ({ currentActiveScene }, ref)
 {
