@@ -1,0 +1,15 @@
+# Tareas: Estética terminal y paleta de brisca para las escenas
+
+Referencia: [`spec.md`](./spec.md)
+
+- [x] T1: Crear `src/features/game/utils/theme.js` exportando la paleta (`background: #0A110D`, `panel: #111B15`, `border: #2B3D31`, `text: #E8DCC0`, `muted: #7C8C7E`, `accent: #F2C14E`), los colores de palos (`oros: #F2C14E`, `copas: #D4574E`, `espadas: #5C9FD6`, `bastos: #86B05A`), la pila de fuente monoespaciada y estilos/helpers de texto base. — Verificación: importar el módulo sin errores y comprobar que todos los tokens solicitados están exportados con los valores de la spec.
+
+- [x] T2: Aplicar el tema a la configuración y base global: en `src/features/game/main.js` usar `COLORS.background` como `backgroundColor`; en `public/style.css` actualizar `body` (fondo, color, fuente monoespaciada) y retirar/ajustar colores heredados ajenos a la paleta; en `index.html` poner `lang="es"`, `theme-color` con el fondo del tema y un `<title>` acorde. — Verificación: al cargar la página no hay fondo azul `#028af8` ni fuentes/colores antiguos visibles; `npm run build-nolog` correcto.
+
+- [x] T3: Refactorizar `src/features/game/scenes/Boot.js` para que la cámara/escena use el fondo del tema y no produzca destello azul antes de `Preloader`, manteniendo la carga y el paso a `Preloader`. — Verificación: al recargar la app el primer frame visible usa el tono `#0A110D` y la escena avanza a `Preloader` sin errores.
+
+- [x] T4: Rediseñar `src/features/game/scenes/Preloader.js` con estética terminal: fondo `background`, marco/panel con borde del tema, etiqueta monoespaciada `CARGANDO...`, barra de progreso estilizada en `accent`/oros con porcentaje o bloques y sin renderizar `bg.png`/`logo.png`; conservar `getView`, `onViewResize` y el paso a `MainMenu`. — Verificación: la pantalla de carga se ve en la paleta terminal, la barra progresa y al terminar se abre `MainMenu`; redimensionar no rompe la barra.
+
+- [x] T5: Rediseñar `src/features/game/scenes/MainMenu.js` con estética terminal: fondo `background` sin `bg.png`/`logo.png`, cabecera/emblema textual con título `Mi Juego` en monoespaciado, opciones `Jugar`/`Opciones` con prompt `>` y resaltado en `accent`/oros para la activa y `muted` para la inactiva, texto de estado en `bastos` con prefijo terminal y, opcionalmente, pista de controles y scanlines sutiles; conservar toda la lógica de selección/confirmación y `layout()`. — Verificación: se ven título, opciones y estado con la estética terminal; flechas/WASD, hover, Enter/Espacio, click y tap siguen funcionando; "Jugar" queda activa por defecto; el layout responsive no solapa elementos.
+
+- [x] T6: Revisar limpieza del ciclo de vida (sin listeners, tweens o gráficos decorativos acumulados al reiniciar escenas; `EventBus.emit("current-scene-ready", this)` intacto) y ejecutar la verificación final: `npm run build-nolog` y prueba manual del flujo `Boot → Preloader → MainMenu` en escritorio y móvil. — Verificación: build correcto, sin errores en consola tras recargar/reiniciar y responsive comprobado.

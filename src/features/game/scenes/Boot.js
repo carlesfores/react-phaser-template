@@ -1,4 +1,5 @@
 import { Scene } from "phaser";
+import { COLORS } from "../utils/theme";
 
 export class Boot extends Scene {
   constructor() {
@@ -13,6 +14,7 @@ export class Boot extends Scene {
   }
 
   create() {
+    this.cameras.main.setBackgroundColor(COLORS.background);
     this.scene.start("Preloader");
   }
 }

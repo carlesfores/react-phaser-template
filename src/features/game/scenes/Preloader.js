@@ -1,5 +1,9 @@
 import { Scene } from "phaser";
-import { fitBackground, getView, onViewResize } from "../utils/responsive";
+import { getView, onViewResize } from "../utils/responsive";
+import { COLORS, SUIT_COLORS, hexToNumber, textStyle } from "../utils/theme";
+
+const PANEL_HEIGHT = 220;
+const BAR_HEIGHT = 20;
 
 export class Preloader extends Scene {
   constructor() {
@@ -7,9 +11,11 @@ export class Preloader extends Scene {
   }
 
   init() {
-    //  We loaded this image in our Boot Scene, so we can display it here
-    this.background = this.add.image(0, 0, "background");
-    this.createProgress();
+    this.progress = 0;
+
+    this.cameras.main.setBackgroundColor(COLORS.background);
+
+    this.createTerminal();
     this.layout();
     onViewResize(this, () => this.layout());
 
@@ -19,30 +25,68 @@ export class Preloader extends Scene {
     });
   }
 
+  createTerminal() {
+    this.panel = this.add
+      .rectangle(0, 0, 468, PANEL_HEIGHT, hexToNumber(COLORS.panel))
+      .setStrokeStyle(2, hexToNumber(COLORS.border));
+
+    this.label = this.add
+      .text(
+        0,
+        0,
+        "CARGANDO...",
+        textStyle({
+          fontSize: 24,
+          color: COLORS.accent,
+          align: "center",
+        })
+      )
+      .setOrigin(0.5);
+
+    this.barFrame = this.add
+      .rectangle(0, 0, 400, BAR_HEIGHT + 8)
+      .setStrokeStyle(2, hexToNumber(COLORS.border));
+
+    this.bar = this.add
+      .rectangle(0, 0, 4, BAR_HEIGHT, hexToNumber(SUIT_COLORS.oros))
+      .setOrigin(0, 0.5);
+
+    this.percent = this.add
+      .text(
+        0,
+        0,
+        "0%",
+        textStyle({
+          fontSize: 18,
+          color: COLORS.muted,
+          align: "center",
+        })
+      )
+      .setOrigin(0.5);
+  }
+
   layout() {
     const { width, height, cx, cy } = getView(this);
 
-    fitBackground(this.background, width, height);
+    const panelWidth = Math.max(120, Math.min(520, width - 32));
+    const barWidth = Math.max(80, panelWidth - 48);
 
-    const barWidth = Math.min(468, Math.max(160, width - 48));
-
-    this.barOutline.setPosition(cx, cy).setSize(barWidth, 32);
-    this.bar.setPosition(cx - barWidth / 2, cy);
+    this.panel.setPosition(cx, cy).setSize(panelWidth, PANEL_HEIGHT);
+    this.label.setPosition(cx, cy - 56);
+    this.barFrame.setPosition(cx, cy + 4).setSize(barWidth, BAR_HEIGHT + 8);
+    this.bar.setPosition(cx - barWidth / 2 + 4, cy + 4);
     this.barMaxWidth = barWidth - 8;
+    this.percent.setPosition(cx, cy + 46);
 
     this.updateProgress(this.progress || 0);
   }
 
-  createProgress() {
-    this.barOutline = this.add
-      .rectangle(0, 0, 468, 32)
-      .setStrokeStyle(1, 0xffffff);
-    this.bar = this.add.rectangle(0, 0, 4, 28, 0xffffff).setOrigin(0, 0.5);
-  }
-
   updateProgress(progress) {
-    this.progress = progress;
-    this.bar.width = 4 + (this.barMaxWidth || 460) * progress;
+    const clamped = Math.max(0, Math.min(1, progress || 0));
+
+    this.progress = clamped;
+    this.bar.setSize(4 + this.barMaxWidth * clamped, BAR_HEIGHT);
+    this.percent.setText(`${Math.round(clamped * 100)}%`);
   }
 
   preload() {
@@ -61,4 +105,3 @@ export class Preloader extends Scene {
     this.scene.start("MainMenu");
   }
 }
-

@@ -1,11 +1,12 @@
 import { EventBus } from "../utils/EventBus";
 import Phaser, { Scene } from "phaser";
-import { fitBackground, getView, onViewResize } from "../utils/responsive";
+import { getView, onViewResize } from "../utils/responsive";
+import { COLORS, TEXT_STYLES, hexToNumber, textStyle } from "../utils/theme";
 
-const TITLE_TEXT = "Mi Juego";
-const MENU_OPTIONS = ["Jugar", "Opciones"];
-const ACTIVE_COLOR = "#ffd600";
-const INACTIVE_COLOR = "#a0a0a0";
+const TITLE_EMBLEM = "GIGA SNAKE";
+const TITLE_TEXT = "GIGA SNAKE";
+const MENU_OPTIONS = ["Jugar", "Match", "Opciones"];
+const HINT_TEXT = "[↑↓/W S] mover   [ENTER] confirmar";
 
 export class MainMenu extends Scene {
   constructor() {
@@ -17,48 +18,46 @@ export class MainMenu extends Scene {
   }
 
   create() {
-    this.background = this.add.image(0, 0, "background");
+    this.cameras.main.setBackgroundColor(COLORS.background);
 
-    this.logo = this.add.image(0, 0, "logo").setDepth(100);
+    this.panel = this.add
+      .rectangle(0, 0, 480, 360, hexToNumber(COLORS.panel))
+      .setStrokeStyle(2, hexToNumber(COLORS.border));
+
+    this.emblem = this.add
+      .text(0, 0, TITLE_EMBLEM, TEXT_STYLES.emblem)
+      .setDepth(100)
+      .setOrigin(0.5);
 
     this.title = this.add
-      .text(0, 0, TITLE_TEXT, {
-        fontFamily: "Arial Black",
-        fontSize: 38,
-        color: "#ffffff",
-        stroke: "#000000",
-        strokeThickness: 8,
-        align: "center",
-      })
+      .text(0, 0, TITLE_TEXT, TEXT_STYLES.title)
       .setDepth(100)
       .setOrigin(0.5);
 
     this.options = MENU_OPTIONS.map((label) =>
       this.add
-        .text(0, 0, label, {
-          fontFamily: "Arial Black",
-          fontSize: 32,
-          color: "#ffffff",
-          stroke: "#000000",
-          strokeThickness: 6,
-          align: "center",
-        })
+        .text(0, 0, label, TEXT_STYLES.option)
         .setDepth(100)
-        .setOrigin(0.5)
+        .setOrigin(0.5),
+    );
+
+    this.indicators = MENU_OPTIONS.map(() =>
+      this.add
+        .text(0, 0, ">", textStyle({ fontSize: 30, color: COLORS.accent }))
+        .setDepth(100)
+        .setOrigin(0.5, 0.5),
     );
 
     this.statusText = this.add
-      .text(0, 0, "", {
-        fontFamily: "Arial",
-        fontSize: 22,
-        color: "#ffffff",
-        stroke: "#000000",
-        strokeThickness: 4,
-        align: "center",
-      })
+      .text(0, 0, "", TEXT_STYLES.status)
       .setDepth(100)
       .setOrigin(0.5)
       .setVisible(false);
+
+    this.hint = this.add
+      .text(0, 0, HINT_TEXT, TEXT_STYLES.hint)
+      .setDepth(100)
+      .setOrigin(0.5);
 
     this.updateSelection();
 
@@ -108,30 +107,43 @@ export class MainMenu extends Scene {
   confirmSelection() {
     const label = MENU_OPTIONS[this.selectedIndex] || "";
 
-    this.statusText.setText(`Modo demo: ${label}`).setVisible(true);
+    this.statusText.setText(`$ Modo demo: ${label}`).setVisible(true);
   }
 
   updateSelection() {
     this.options.forEach((option, index) => {
       const isSelected = index === this.selectedIndex;
+      option.setColor(isSelected ? COLORS.accent : COLORS.muted);
+      option.setScale(isSelected ? 1.08 : 1);
+      this.indicators[index].setVisible(isSelected);
+    });
 
-      option.setColor(isSelected ? ACTIVE_COLOR : INACTIVE_COLOR);
-      option.setScale(isSelected ? 1.1 : 1);
+    this.positionIndicators();
+  }
+
+  positionIndicators() {
+    this.options.forEach((option, index) => {
+      const halfWidth = (option.width * option.scaleX) / 2;
+
+      this.indicators[index].setPosition(option.x - halfWidth - 16, option.y);
     });
   }
 
   layout() {
-    const { width, height, cx } = getView(this);
+    const { width, height, cx, cy } = getView(this);
 
-    fitBackground(this.background, width, height);
+    const panelWidth = Math.max(200, Math.min(640, width - 16));
+    const panelHeight = Math.max(280, Math.min(420, height - 32));
+    const top = cy - panelHeight / 2;
+    const bottom = cy + panelHeight / 2;
 
-    const logoScale = Math.min(1, (width * 0.7) / this.logo.width);
-    this.logo.setScale(logoScale).setPosition(cx, height * 0.2);
+    this.panel.setPosition(cx, cy).setSize(panelWidth, panelHeight);
 
-    this.title.setPosition(cx, height * 0.34);
+    this.emblem.setPosition(cx, top + panelHeight * 0.14);
+    this.title.setPosition(cx, top + panelHeight * 0.28);
 
-    const optionStartY = height * 0.48;
-    const optionGap = Math.max(44, Math.min(64, height * 0.1));
+    const optionStartY = top + panelHeight * 0.5;
+    const optionGap = Math.max(42, Math.min(58, panelHeight * 0.13));
 
     this.options.forEach((option, index) => {
       option.setPosition(cx, optionStartY + index * optionGap);
@@ -139,7 +151,12 @@ export class MainMenu extends Scene {
 
     this.statusText.setPosition(
       cx,
-      optionStartY + this.options.length * optionGap + 16
+      optionStartY + this.options.length * optionGap + 12,
     );
+
+    this.hint.setPosition(cx, bottom - 20);
+
+    this.positionIndicators();
   }
 }
+

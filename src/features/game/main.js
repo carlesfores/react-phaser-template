@@ -9,13 +9,14 @@ import {
   LOGICAL_WIDTH,
   isMobileLayout,
 } from "./utils/layout";
+import { COLORS } from "./utils/theme";
 
 const mobileAtBoot = isMobileLayout();
 
 const config = {
   type: Phaser.AUTO,
   parent: "game-container",
-  backgroundColor: "#028af8",
+  backgroundColor: COLORS.background,
   expandParent: false,
   scale: {
     width: LOGICAL_WIDTH,
