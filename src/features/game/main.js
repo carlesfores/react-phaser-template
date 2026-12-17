@@ -1,6 +1,4 @@
 import { Boot } from "./scenes/Boot";
-import { Game } from "./scenes/Game";
-import { GameOver } from "./scenes/GameOver";
 import { MainMenu } from "./scenes/MainMenu";
 import { Preloader } from "./scenes/Preloader";
 import Phaser from "phaser";
@@ -31,7 +29,7 @@ const config = {
           max: { width: LOGICAL_WIDTH, height: LOGICAL_HEIGHT },
         }),
   },
-  scene: [Boot, Preloader, MainMenu, Game, GameOver],
+  scene: [Boot, Preloader, MainMenu],
 };
 
 const StartGame = (parent) => {

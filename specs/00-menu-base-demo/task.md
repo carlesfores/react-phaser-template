@@ -1,0 +1,19 @@
+# Tareas: Plantilla base con menú de demostración
+
+Referencia: [`spec.md`](./spec.md)
+
+- [x] T1: Eliminar las escenas `Game` y `GameOver` (`src/features/game/scenes/Game.js`, `src/features/game/scenes/GameOver.js`) y quitarlas de imports y de la lista `scene` en `src/features/game/main.js`, dejando `[Boot, Preloader, MainMenu]`. — Verificación: `grep -R "GameOver\|\"Game\"\|scenes/Game" src/features/game` sin referencias a escenas eliminadas y `npm run build-nolog` correcto.
+
+- [x] T2: Limpiar `src/App.jsx` para eliminar panel de viewport, botón "Change Scene", estado `viewport`, imports de `EventBus`/`isMobileLayout`/`Box`/`useEffect`/`useState`/`useRef` no usados y el ref `phaserRef`; renderizar únicamente `<Game />`. Eliminar `src/components/Box.jsx` si queda sin uso. — Verificación: revisar `App.jsx` y comprobar con `grep -R "changeScene\|moveLogo\|Box\|Change Scene" src` que no quedan referencias de la UI demo; `npm run build-nolog` correcto.
+
+- [x] T3: Refactorizar `src/features/game/scenes/MainMenu.js` para construir el menú de demostración: fondo `background` y logo `logo`, título en español, opciones `"Jugar"` y `"Opciones"` centradas, y texto de estado vacío/oculto; mantener `layout()` con `getView`, `fitBackground` y `onViewResize` para recolocar todos los elementos (incluido el estado) y emitir `current-scene-ready` al final de `create()`. Eliminar los métodos `changeScene`, `moveLogo`, `startLogoTween` y el tween del logo. — Verificación: escena carga sin errores en `npm run dev-nolog`, se ven título, logo, fondo y las dos opciones; redimensionar mantiene todo dentro del viewport.
+
+- [x] T4: Implementar estado de selección (`selectedIndex`, por defecto `0` = "Jugar") con resaltado visual de la opción activa y atenuado de la inactiva mediante un helper `updateSelection()` que aplique `setColor`/`setStyle`/escala sin recrear objetos. — Verificación: al cargar `MainMenu`, "Jugar" se muestra resaltada y "Opciones" atenuada; cambiar el índice actualiza ambos estilos.
+
+- [x] T5: Añadir navegación por teclado en `MainMenu`: flechas `Arriba`/`Abajo` y `W`/`S` cambian `selectedIndex` con envoltura circular (`(index + delta + length) % length`), y `Enter`/`Espacio` confirman la opción activa. Usar APIs de Phaser 4 (`createCursorKeys`, `addKeys`, `addKey` y eventos `DOWN`/`JustDown`) sin acumular listeners en `SHUTDOWN`. — Verificación: pulsar flechas/W/S alterna la opción resaltada de forma circular; Enter/Espacio disparan la confirmación; al reiniciar la escena no se duplican cambios de selección.
+
+- [x] T6: Añadir interacción de puntero en `MainMenu`: marcar ambas opciones con `setInteractive({ useHandCursor: true })`; en `GAMEOBJECT_POINTER_OVER` seleccionar la opción correspondiente y en `GAMEOBJECT_POINTER_UP` seleccionarla y confirmarla (cubre ratón y tap táctil). — Verificación: en escritorio pasar el ratón por "Opciones" la resalta y hacer click muestra el estado de "Opciones"; en dispositivo/emulación táctil, el tap sobre una opción la resalta y confirma.
+
+- [x] T7: Implementar `confirmSelection()` que actualice el texto de estado visible con `"Modo demo: Jugar"` o `"Modo demo: Opciones"` según la opción activa, sin cambiar de escena; opcionalmente ocultar el estado al cambiar de selección. — Verificación: confirmar cada opción con teclado, ratón y táctil muestra el mensaje correspondiente y la escena `MainMenu` sigue activa.
+
+- [x] T8: Revisar limpieza y ciclo de vida de `MainMenu` (`init`/`create` reinician estado; sin listeners globales sobrantes; `onViewResize` sigue retirando su listener en `SHUTDOWN`) y comprobar el flujo completo `Boot → Preloader → MainMenu` con `React.StrictMode`. — Verificación: recargar/reiniciar la escena varias veces sin errores en consola ni listeners duplicados; `npm run build-nolog` correcto.
