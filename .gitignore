@@ -15,6 +15,8 @@ dist-ssr
 # Agent orchestration runs (Markdown handoffs)
 .agent-runs/
 
+.agents/skills/*
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
