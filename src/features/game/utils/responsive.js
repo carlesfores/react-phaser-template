@@ -17,9 +17,11 @@ export function fitBackground(image, width, height) {
 }
 
 export function onViewResize(scene, relayout) {
+  console.log("onViewResize");
   const handler = () => relayout();
 
   scene.scale.on(Phaser.Scale.Events.RESIZE, handler);
+
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     scene.scale.off(Phaser.Scale.Events.RESIZE, handler);
   });

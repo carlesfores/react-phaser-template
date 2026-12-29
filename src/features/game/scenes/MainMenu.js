@@ -1,5 +1,6 @@
 import { EventBus } from "../utils/EventBus";
 import Phaser, { Scene } from "phaser";
+import { getPanelSize } from "../utils/panel";
 import { getView, onViewResize } from "../utils/responsive";
 import { COLORS, TEXT_STYLES, hexToNumber, textStyle } from "../utils/theme";
 
@@ -15,6 +16,7 @@ export class MainMenu extends Scene {
 
   init() {
     this.selectedIndex = 0;
+    this.transitioning = false;
   }
 
   create() {
@@ -105,9 +107,18 @@ export class MainMenu extends Scene {
   }
 
   confirmSelection() {
+    if (this.transitioning) {
+      return;
+    }
+
     const label = MENU_OPTIONS[this.selectedIndex] || "";
 
-    this.statusText.setText(`$ Modo demo: ${label}`).setVisible(true);
+    if (label === "Jugar") {
+      this.transitioning = true;
+      this.scene.start("GameScene");
+    } else {
+      this.statusText.setText(`$ Modo demo: ${label}`).setVisible(true);
+    }
   }
 
   updateSelection() {
@@ -132,8 +143,10 @@ export class MainMenu extends Scene {
   layout() {
     const { width, height, cx, cy } = getView(this);
 
-    const panelWidth = Math.max(200, Math.min(640, width - 16));
-    const panelHeight = Math.max(280, Math.min(420, height - 32));
+    const { width: panelWidth, height: panelHeight } = getPanelSize(
+      width,
+      height,
+    );
     const top = cy - panelHeight / 2;
     const bottom = cy + panelHeight / 2;
 

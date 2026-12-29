@@ -1,6 +1,6 @@
 export const COLORS = {
   background: "#0A110D",
-  panel: "#111B15",
+  panel: "#0A110D",
   border: "#2B3D31",
   text: "#E8DCC0",
   muted: "#7C8C7E",

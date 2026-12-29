@@ -27,7 +27,6 @@ export function applyLayout(game) {
     scale.displaySize.setAspectMode(Phaser.Structs.Size.NONE);
     scale.displaySize.setMin(0, 0);
     scale.displaySize.setMax(Number.MAX_VALUE, Number.MAX_VALUE);
-
     // The RESIZE branch does not clear inline styles left behind by FIT.
     game.canvas.style.width = "";
     game.canvas.style.height = "";
@@ -36,8 +35,8 @@ export function applyLayout(game) {
   } else {
     scale.scaleMode = Phaser.Scale.FIT;
     scale.displaySize.setAspectMode(Phaser.Structs.Size.FIT);
-    scale.displaySize.setMax(LOGICAL_WIDTH, LOGICAL_HEIGHT);
     scale.displaySize.setMin(MIN_WIDTH, MIN_HEIGHT);
+    scale.displaySize.setMax(LOGICAL_WIDTH, LOGICAL_HEIGHT);
     scale.setGameSize(LOGICAL_WIDTH, LOGICAL_HEIGHT);
   }
 
